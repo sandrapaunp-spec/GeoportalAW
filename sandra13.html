@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geoportal Sandra Tupiza | Ministerio de Agricultura y Ganadería</title>
+  <link rel="icon" href="https://www.agricultura.gob.ec/wp-content/uploads/2020/03/favicon.ico" />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: rgba(15, 23, 42, 0.78);
+      --panel-soft: rgba(255, 255, 255, 0.06);
+      --line: rgba(255, 255, 255, 0.12);
+      --text: #e5eefc;
+      --muted: #9fb0cc;
+      --primary: #1a7659;
+      --primary-strong: #0d5a42;
+      --accent: #2db976;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+      --radius: 22px;
+      --maxw: 1280px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top left, rgba(26, 118, 89, 0.22), transparent 30%), radial-gradient(circle at top right, rgba(45, 185, 118, 0.12), transparent 25%), linear-gradient(180deg, #07101d 0%, #0b1220 45%, #0f172a 100%);
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    button, input, select { font: inherit; }
+    .container { width: min(calc(100% - 32px), var(--maxw)); margin: 0 auto; }
+    .nav { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px); background: rgba(7, 16, 29, 0.72); border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; }
+    .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .brand-logo { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #1a7659, #0d5a42); flex: 0 0 auto; border: 1px solid rgba(26,118,89,0.3); display: grid; place-items: center; overflow: hidden; padding: 2px; }
+    .brand-logo img { width: 100%; height: 100%; object-fit: contain; background: white; border-radius: 8px; }
+    .brand h1 { margin: 0; font-size: 1.1rem; line-height: 1.1; letter-spacing: 0.02em; }
+    .brand span { color: var(--muted); display: block; font-size: 0.84rem; margin-top: 2px; }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .nav-links a { padding: 10px 14px; border-radius: 999px; color: var(--muted); transition: 0.2s ease; }
+    .nav-links a:hover { color: var(--text); background: rgba(255,255,255,0.07); }
+    .hero { padding: 56px 0 32px; }
+    .hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px; align-items: stretch; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .hero-card { padding: 34px; position: relative; overflow: hidden; }
+    .hero-card::after { content: ""; position: absolute; inset: auto -60px -60px auto; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(26,118,89,0.25), transparent 70%); pointer-events: none; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; background: rgba(26, 118, 89, 0.12); border: 1px solid rgba(26, 118, 89, 0.22); color: #c8f7d7; font-size: 0.88rem; margin-bottom: 18px; }
+    .hero h2 { margin: 0; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1.05; letter-spacing: -0.03em; }
+    .hero p { color: var(--muted); font-size: 1.04rem; line-height: 1.7; margin: 18px 0 0; max-width: 62ch; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+    .btn, .chip-btn { border: 0; border-radius: 14px; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 18px; font-weight: 600; }
+    .btn-primary { color: white; background: linear-gradient(135deg, var(--primary), var(--primary-strong)); box-shadow: 0 14px 28px rgba(26, 118, 89, 0.25); }
+    .btn-secondary { color: var(--text); background: rgba(255,255,255,0.05); border: 1px solid var(--line); }
+    .btn:hover, .chip-btn:hover { transform: translateY(-1px); }
+    .stats-card { padding: 24px; display: grid; gap: 16px; align-content: center; }
+    .mini-title { margin: 0 0 6px; color: var(--muted); font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.08em; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .stat { padding: 16px; border-radius: 18px; background: var(--panel-soft); border: 1px solid rgba(255,255,255,0.08); }
+    .stat strong { display: block; font-size: 1.5rem; margin-bottom: 6px; }
+    .section { padding: 18px 0 28px; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .section-head h3 { margin: 0; font-size: clamp(1.35rem, 2.5vw, 2rem); }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card { padding: 22px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); }
+    .card-icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; background: rgba(26,118,89,0.12); border: 1px solid rgba(26,118,89,0.2); margin-bottom: 16px; font-size: 1.2rem; }
+    .card h4 { margin: 0 0 8px; font-size: 1.08rem; }
+    .card p { color: var(--muted); line-height: 1.7; margin: 0 0 18px; }
+    .link-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .link-chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color: var(--text); font-weight: 600; }
+    .viewer { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
+    .map-panel, .contact-panel, .info-panel, .music-panel, .qgis-panel { overflow: hidden; }
+    .panel-header { padding: 20px 22px 0; }
+    .panel-header h4 { margin: 0; font-size: 1.12rem; }
+    .panel-header p { color: var(--muted); line-height: 1.6; margin: 8px 0 0; }
+    .map-toolbar { display: flex; flex-wrap: wrap; gap: 10px; padding: 18px 22px 0; justify-content: center; }
+    .chip-btn { padding: 10px 14px; background: rgba(255,255,255,0.05); color: var(--text); border: 1px solid rgba(255,255,255,0.1); }
+    .chip-btn.active { background: linear-gradient(135deg, rgba(26,118,89,0.22), rgba(13,90,66,0.32)); border-color: rgba(26,118,89,0.45); }
+    .map-wrap, .contact-wrap, .info-wrap, .music-wrap, .qgis-wrap { padding: 18px 22px 22px; }
+    .map-frame, .qgis-frame { border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #08101b; }
+    #mapa, #qgisCloudViewer { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #dbeafe; display: block; }
+    #qgisCloudViewer { height: 700px; border: none; }
+    .pdf-container, .photo-container { border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #08101b; margin-bottom: 18px; }
+    .pdf-frame, .photo-frame { width: 100%; border: none; }
+    .pdf-frame { height: 600px; }
+    .photo-frame { height: auto; max-height: 500px; object-fit: contain; }
+    .info-content { display: grid; gap: 20px; }
+    .photo-section { text-align: center; padding: 20px 0; }
+    .photo-section img { max-width: 250px; height: auto; margin: 0 auto; border-radius: 12px; border: 2px solid rgba(26,118,89,0.3); }
+    .map-meta { display: flex; justify-content: space-between; gap: 10px; align-items: center; color: var(--muted); font-size: 0.94rem; margin-top: 12px; flex-wrap: wrap; }
+    .status { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; background: rgba(45, 185, 118, 0.12); color: #c8f7d7; border: 1px solid rgba(45, 185, 118, 0.24); }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 6px rgba(45, 185, 118, 0.15); }
+    .download-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+    .download-card { padding: 14px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04); }
+    .download-card strong { display: block; margin-bottom: 8px; font-size: 0.98rem; }
+    .download-card span { display: block; color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin-bottom: 10px; }
+    .helper-note, .info-note { margin-top: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.12); font-size: 0.92rem; line-height: 1.5; }
+    .helper-note { background: rgba(245, 158, 11, 0.10); border-color: rgba(245, 158, 11, 0.22); color: #fde7b3; }
+    .info-note { background: rgba(26, 118, 89, 0.10); border-color: rgba(26, 118, 89, 0.24); color: #d9f7e8; }
+    .contact-info-box { padding: 14px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); margin-bottom: 12px; }
+    .contact-info-box p { margin: 0 0 8px; color: var(--muted); font-size: 0.92rem; }
+    .contact-info-box a { color: var(--primary); font-weight: 600; }
+    .contact-info-box a:hover { color: #c8f7d7; }
+    .music-player { padding: 20px; border-radius: 16px; background: linear-gradient(135deg, rgba(26, 118, 89, 0.15), rgba(45, 185, 118, 0.08)); border: 1px solid rgba(26, 118, 89, 0.3); margin-bottom: 18px; }
+    .music-player audio { width: 100%; margin-bottom: 12px; border-radius: 8px; }
+    .music-player h5 { margin: 0 0 8px; color: var(--text); font-size: 1rem; }
+    .music-player p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    .footer { padding: 30px 0 50px; color: var(--muted); }
+    .footer-box { padding: 20px 22px; border-radius: 20px; border: 1px solid var(--line); background: rgba(255,255,255,0.03); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .mag-button-link { display: inline-flex; align-items: center; gap: 8px; padding: 14px 20px; border-radius: 12px; background: linear-gradient(135deg, #2db976, #1a7659); color: white; font-weight: 600; text-decoration: none; transition: all 0.3s ease; box-shadow: 0 8px 24px rgba(26, 118, 89, 0.35); }
+    .mag-button-link:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(26, 118, 89, 0.5); }
+    .radio-button { padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.2s ease; }
+    .radio-button.play { background: linear-gradient(135deg, #2db976, #1a7659); color: white; }
+    .radio-button.pause { background: rgba(255,255,255,0.1); color: var(--text); border: 1px solid rgba(255,255,255,0.2); }
+    @media (max-width: 1080px) { .hero-grid, .viewer, .cards, .download-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .nav-inner, .section-head, .footer-box { align-items: flex-start; flex-direction: column; } .hero-card, .card, .stats-card { padding: 22px; } .stat-grid { grid-template-columns: 1fr; } #mapa { aspect-ratio: 4 / 3; } #qgisCloudViewer { height: 500px; } .pdf-frame { height: 400px; } .info-content { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <!-- HEADER / NAVEGACIÓN -->
+  <header class="nav" id="top">
+    <div class="container nav-inner">
+      <div class="brand">
+        <div class="brand-logo">
+          <img src="https://www.agricultura.gob.ec/wp-content/uploads/2020/03/favicon.ico" alt="MAG Logo" />
+        </div>
+        <div>
+          <h1>Geoportal Sandra Tupiza</h1>
+          <span>Ministerio de Agricultura y Ganadería • WMS • WFS • Datos Geoespaciales</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="#info-personal">👤 Información Personal</a>
+        <a href="#recursos">Recursos</a>
+        <a href="#musica">🎙️ Radio MAG</a>
+        <a href="#qgis-cloud">☁️ QGIS Cloud</a>
+        <a href="#visor">Visor WMS</a>
+        <a href="#contacto">Contacto</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- SECCIÓN HÉROE -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <article class="panel hero-card">
+          <div class="eyebrow">● Ministerio de Agricultura y Ganadería</div>
+          <h2>Visualización y análisis de información geoespacial agropecuaria</h2>
+          <p>Plataforma especializada en análisis geoespacial con acceso a capas WMS/WFS desde GeoServer. Consulta, visualiza y descarga datos de <strong>Casa, Río A y Río L</strong> en tiempo real con estilos optimizados.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#visor">Abrir Visor</a>
+            <a class="btn btn-secondary" href="#info-personal">Ver Perfil</a>
+          </div>
+        </article>
+
+        <aside class="panel stats-card">
+          <div>
+            <p class="mini-title">Profesional</p>
+            <h3 style="margin:0; font-size:1.45rem;">Sandra Paulina Tupiza Sanguña</h3>
+          </div>
+          <div class="stat-grid">
+            <div class="stat">
+              <strong>Institución</strong>
+              <span>Ministerio de Agricultura y Ganadería</span>
+            </div>
+            <div class="stat">
+              <strong>Especialidad</strong>
+              <span>SIG y Análisis Geoespacial</span>
+            </div>
+            <div class="stat">
+              <strong>Ubicación</strong>
+              <span>Quito, Ecuador</span>
+            </div>
+            <div class="stat">
+              <strong>Disponibilidad</strong>
+              <span>Consultoría geoespacial</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECCIÓN: INFORMACIÓN PERSONAL -->
+    <section id="info-personal" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h3>👤 Información Personal</h3>
+            <p>Perfil profesional y documentación de Sandra Paulina Tupiza Sanguña</p>
+          </div>
+        </div>
+
+        <div class="panel info-panel">
+          <div class="info-wrap">
+            <div class="info-content">
+              <div class="photo-section">
+                <h4 style="margin-top: 0; color: var(--text);">Foto de Perfil</h4>
+                <iframe class="photo-frame" src="https://drive.google.com/file/d/1V1XTjRg0scpK-HRaC3NVsh0KQTJET3FC/preview"></iframe>
+              </div>
+
+              <div>
+                <h4 style="margin-top: 0; margin-bottom: 12px; color: var(--text);">📋 Hoja de Vida Detallada</h4>
+                <p style="color: var(--muted); margin: 0 0 12px; font-size: 0.94rem;">Documento oficial con formación académica, experiencia profesional y competencias especializadas en SIG y análisis geoespacial.</p>
+                <div class="pdf-container">
+                  <iframe class="pdf-frame" src="https://drive.google.com/file/d/1A7NRUY9Jprue4xJ_YaGIvspLvApjkFRQ/preview"></iframe>
+                </div>
+                <div class="info-note">💡 <strong>Nota:</strong> Si el PDF no se visualiza correctamente, puedes descargar tu hoja de vida directamente desde <a href="https://drive.google.com/file/d/1A7NRUY9Jprue4xJ_YaGIvspLvApjkFRQ/view?usp=drive_link" target="_blank" rel="noopener noreferrer" style="color: #c8f7d7;">este enlace</a>.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN: RECURSOS -->
+    <section id="recursos" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h3>Recursos disponibles</h3>
+            <p>Acceso completo a capas geoespaciales con herramientas de análisis y descarga.</p>
+          </div>
+        </div>
+
+        <div class="cards">
+          <article class="card">
+            <div class="card-icon">⬇️</div>
+            <h4>Descarga por capas</h4>
+            <p>Obtén datos en formato KML directamente desde el servidor de mapas.</p>
+            <div class="link-row"><a class="link-chip" href="#visor">Ir al Visor</a></div>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">🗺️</div>
+            <h4>Visor interactivo WMS</h4>
+            <p>Visualiza, consulta y cambia capas en tiempo real con soporte WMS/WFS.</p>
+            <div class="link-row"><a class="link-chip" href="#visor">Abrir Visor</a></div>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">☁️</div>
+            <h4>QGIS Cloud</h4>
+            <p>Explora mapas interactivos creados con QGIS y publicados en la nube.</p>
+            <div class="link-row"><a class="link-chip" href="#qgis-cloud">Ver QGIS Cloud</a></div>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">🎙️</div>
+            <h4>Radio MAG en Vivo</h4>
+            <p>Disfruta de transmisión en directo del Ministerio de Agricultura y Ganadería.</p>
+            <div class="link-row"><a class="link-chip" href="#musica">Ir a Radio</a></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN: RADIO MAG EN VIVO -->
+    <section id="musica" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h3>🎙️ Radio MAG en Vivo</h3>
+            <p>Transmisión en directo del Ministerio de Agricultura y Ganadería</p>
+          </div>
+        </div>
+
+        <div class="panel music-panel">
+          <div class="music-wrap">
+            <div class="music-player" style="background: linear-gradient(135deg, rgba(45, 185, 118, 0.15), rgba(26, 118, 89, 0.08)); border: 2px solid rgba(26, 118, 89, 0.3);">
+              <h5 style="margin-top: 0; color: var(--text); font-size: 1.1rem;">📻 Radio MAG - Escucha Aquí</h5>
+              
+              <p style="color: var(--muted); margin: 8px 0 16px; font-size: 0.95rem; line-height: 1.6;">
+                Transmisión en directo de contenido especializado en agricultura, ganadería y temas de interés rural del sector agropecuario ecuatoriano.
+              </p>
+
+              <audio 
+                id="radioPlayerMAG" 
+                controls 
+                preload="none"
+                style="width: 100%; border-radius: 12px; padding: 10px 0; box-shadow: 0 4px 12px rgba(26, 118, 89, 0.2); background: rgba(255,255,255,0.05);">
+                <source src="https://grupomundodigital.com:8721/stream" type="audio/mpeg">
+                <source src="https://grupomundodigital.com:8721/stream" type="audio/aacp">
+                Tu navegador no soporta reproducción de audio. 
+                <a href="https://grupomundodigital.com:8721/stream" target="_blank">Escucha directamente aquí</a>.
+              </audio>
+
+              <div style="display: flex; gap: 10px; margin-top: 12px; align-items: center; flex-wrap: wrap;">
+                <button onclick="playRadio()" class="radio-button play">
+                  ▶️ PLAY
+                </button>
+                <button onclick="pauseRadio()" class="radio-button pause">
+                  ⏸️ PAUSA
+                </button>
+                <span id="radioStatus" style="color: var(--muted); font-size: 0.9rem;">🔴 Listo para reproducir</span>
+              </div>
+
+              <p style="margin-top: 14px; color: var(--muted); font-size: 0.88rem;">
+                ✓ Disponible 24/7 | 📡 Señal en vivo | 🎧 Haz clic en PLAY para escuchar
+              </p>
+            </div>
+
+            <!-- OPCIONES ALTERNATIVAS -->
+            <div style="margin-top: 20px;">
+              <h6 style="margin: 0 0 12px; color: var(--text);">🎙️ Opciones Alternativas</h6>
+              
+              <div style="margin-bottom: 15px; padding: 16px; border-radius: 12px; background: rgba(26, 118, 89, 0.1); border: 1px solid rgba(26, 118, 89, 0.2);">
+                <p style="margin: 0 0 8px; color: var(--text); font-weight: 600;">🌐 Stream directo</p>
+                <p style="margin: 0 0 12px; color: var(--muted); font-size: 0.9rem;">
+                  Si el reproductor no funciona, abre este enlace directamente:
+                </p>
+                <a 
+                  href="https://grupomundodigital.com:8721/stream" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 8px; background: rgba(26, 118, 89, 0.2); color: #c8f7d7; font-weight: 600; text-decoration: none; transition: all 0.2s ease;"
+                  onmouseover="this.style.background='rgba(26, 118, 89, 0.35)';"
+                  onmouseout="this.style.background='rgba(26, 118, 89, 0.2)';">
+                  🎵 Abrir stream directo
+                </a>
+              </div>
+
+              <div style="padding: 16px; border-radius: 12px; background: rgba(26, 118, 89, 0.1); border: 1px solid rgba(26, 118, 89, 0.2);">
+                <p style="margin: 0 0 8px; color: var(--text); font-weight: 600;">🏢 Radio MAG Oficial</p>
+                <p style="margin: 0 0 12px; color: var(--muted); font-size: 0.9rem;">
+                  Accede al reproductor oficial del Ministerio de Agricultura:
+                </p>
+                <a 
+                  href="https://www.agricultura.gob.ec/radiomag/" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 8px; background: linear-gradient(135deg, #2db976, #1a7659); color: white; font-weight: 600; text-decoration: none; transition: all 0.3s ease; box-shadow: 0 6px 18px rgba(26, 118, 89, 0.3);"
+                  onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 24px rgba(26, 118, 89, 0.4)';"
+                  onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 18px rgba(26, 118, 89, 0.3)';">
+                  🎙️ Sitio web oficial
+                </a>
+              </div>
+            </div>
+
+            <div class="info-note" style="margin-top: 20px;">
+              💡 <strong>Nota:</strong> Stream actualizado con URL proporcionada. Si no funciona, prueba las opciones alternativas o el enlace directo al stream.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN: QGIS CLOUD VIEWER -->
+    <section id="qgis-cloud" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h3>☁️ QGIS Cloud - Práctica Sandra Tupiza</h3>
+            <p>Visor interactivo creado con QGIS Cloud con capas vectoriales y raster personalizadas</p>
+          </div>
+        </div>
+
+        <div class="panel qgis-panel">
+          <div class="panel-header">
+            <h4>🗺️ Visor QGIS Cloud Interactivo</h4>
+            <p>Explora mapas web creados con QGIS y publicados en QGIS Cloud, con funcionalidades de navegación, consulta y análisis básico.</p>
+          </div>
+
+          <div class="qgis-wrap">
+            <div class="qgis-frame">
+              <iframe 
+                id="qgisCloudViewer"
+                src="https://qgiscloud.com/Sandra_tupiza/PracticaCloud"
+                title="QGIS Cloud Viewer - Sandra Tupiza"
+                frameborder="0"
+                scrolling="no"
+                allowfullscreen="true"
+                style="width: 100%; height: 700px; border: none; border-radius: 18px;"
+                onload="onQgisCloudLoad()"
+                onerror="onQgisCloudError()">
+              </iframe>
+            </div>
+
+            <div class="map-meta">
+              <div class="status">
+                <span class="status-dot"></span>
+                <span>QGIS Cloud activo</span>
+              </div>
+              <span id="qgisCloudStatus">🔄 Cargando...</span>
+            </div>
+
+            <!-- INFORMACIÓN ADICIONAL -->
+            <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px;">
+              <div class="contact-info-box">
+                <p>☁️ <strong>Plataforma</strong></p>
+                <p style="margin: 0; color: var(--text);">QGIS Cloud</p>
+              </div>
+              <div class="contact-info-box">
+                <p>🗺️ <strong>Contenido</strong></p>
+                <p style="margin: 0; color: var(--text);">Capas vectoriales y raster</p>
+              </div>
+              <div class="contact-info-box">
+                <p>⚙️ <strong>Funcionalidad</strong></p>
+                <p style="margin: 0; color: var(--text);">Navegación y consulta interactiva</p>
+              </div>
+            </div>
+
+            <!-- ENLACES ALTERNATIVOS -->
+            <div style="margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap;">
+              <a 
+                href="https://qgiscloud.com/Sandra_tupiza/PracticaCloud" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                class="link-chip"
+                style="background: linear-gradient(135deg, rgba(26, 118, 89, 0.15), rgba(45, 185, 118, 0.1)); border: 1px solid rgba(26, 118, 89, 0.3);">
+                🔗 Abrir en ventana completa
+              </a>
+              <a 
+                href="https://wms.qgiscloud.com/Sandra_tupiza/PracticaCloud/" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                class="link-chip">
+                🛠️ Servicio WMS
+              </a>
+              <a 
+                href="https://qgiscloud.com/" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                class="link-chip">
+                ☁️ Más sobre QGIS Cloud
+              </a>
+            </div>
+
+            <div class="info-note" style="margin-top: 16px;">
+              ☁️ <strong>QGIS Cloud:</strong> El visor interactivo está en <code>qgiscloud.com</code>, mientras que el servicio WMS está en <code>wms.qgiscloud.com</code>. Si el visor principal no carga, puedes acceder directamente mediante los enlaces alternativos.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN: VISOR DUAL (SANDRA TUPIZA + MAG) -->
+    <section id="visor" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h3>🗺️ Visores Geográficos</h3>
+            <p>Accede a ambos geoportales: tu geoportal personalizado y el visor oficial del MAG</p>
+          </div>
+        </div>
+
+        <!-- BOTONES DE CAMBIO DE VISOR -->
+        <div style="display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
+          <button 
+            class="chip-btn active" 
+            type="button" 
+            onclick="showVisor('sandra')"
+            style="padding: 12px 18px; background: linear-gradient(135deg, #2db976, #1a7659); color: white; border: none; cursor: pointer; font-weight: 600;">
+            👤 Mi Geoportal (Sandra Tupiza)
+          </button>
+          <button 
+            class="chip-btn" 
+            type="button" 
+            onclick="showVisor('mag')"
+            style="padding: 12px 18px; background: rgba(255,255,255,0.1); color: var(--text); border: 1px solid rgba(26,118,89,0.3); cursor: pointer; font-weight: 600;">
+            🏢 Visor MAG (Alternativa)
+          </button>
+        </div>
+
+        <!-- VISOR 1: SANDRA TUPIZA -->
+        <div id="visor-sandra" style="display: block;">
+          <div class="panel viewer" style="display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px;">
+            
+            <!-- PANEL IZQUIERDO: MAPA -->
+            <article class="panel map-panel">
+              <div class="panel-header">
+                <h4>Visor WMS + Descarga KML/WFS</h4>
+                <p>Selecciona una capa para visualizar y descargar en múltiples formatos.</p>
+              </div>
+
+              <div class="map-toolbar" role="toolbar" aria-label="Selector de capas WMS">
+                <button class="chip-btn active" type="button" onclick="setLayer(this, 'Casa', 'https://geoserver.idesinde.com:8443/geoserver/tupiza/wms?service=WMS&version=1.1.0&request=GetMap&layers=tupiza:casa&bbox=611296.63,9981537.27,639089.85,9999977.55&width=800&height=800&srs=EPSG:32717&styles=&format=image/png', 'https://geoserver.idesinde.com:8443/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=tupiza:casa&outputFormat=application/vnd.google-earth.kml%2Bxml')">Casa</button>
+
+                <button class="chip-btn" type="button" onclick="setLayer(this, 'Río A', 'https://geoserver.idesinde.com:8443/geoserver/tupiza/wms?service=WMS&version=1.1.0&request=GetMap&layers=tupiza:rio_a&bbox=611280.58,9983542.97,639104.43,10000000&width=800&height=800&srs=EPSG:32717&styles=&format=image/png', 'https://geoserver.idesinde.com:8443/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=tupiza:rio_a&outputFormat=application/vnd.google-earth.kml%2Bxml')">Río A</button>
+
+                <button class="chip-btn" type="button" onclick="setLayer(this, 'Río L', 'https://geoserver.idesinde.com:8443/geoserver/tupiza/wms?service=WMS&version=1.1.0&request=GetMap&layers=tupiza:rio_l&bbox=611280.19,9981573.92,639104.71,10000000&width=800&height=800&srs=EPSG:32717&styles=&format=image/png', 'https://geoserver.idesinde.com:8443/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=tupiza:rio_l&outputFormat=application/vnd.google-earth.kml%2Bxml')">Río L</button>
+              </div>
+
+              <div class="map-wrap">
+                <div class="map-frame">
+                  <img id="mapa" src="https://geoserver.idesinde.com:8443/geoserver/tupiza/wms?service=WMS&version=1.1.0&request=GetMap&layers=tupiza:casa&bbox=611296.63,9981537.27,639089.85,9999977.55&width=800&height=800&srs=EPSG:32717&styles=&format=image/png" alt="Mapa Casa" />
+                </div>
+
+                <div class="map-meta">
+                  <div class="status">
+                    <span class="status-dot"></span>
+                    <span id="layerName">Capa activa: Casa</span>
+                  </div>
+                  <a id="currentDownloadLink" class="link-chip" href="https://geoserver.idesinde.com:8443/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=tupiza:casa&outputFormat=application/vnd.google-earth.kml%2Bxml" target="_blank" rel="noopener noreferrer">⬇️ Descargar KML</a>
+                </div>
+
+                <div class="download-grid">
+                  <div class="download-card">
+                    <strong>Casa</strong>
+                    <span>Descarga directa en KML de la capa Casa.</span>
+                    <a class="link-chip" href="https://geoserver.idesinde.com:8443/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=tupiza:casa&outputFormat=application/vnd.google-earth.kml%2Bxml" target="_blank" rel="noopener noreferrer">Descargar</a>
+                  </div>
+                  <div class="download-card">
+                    <strong>Río A</strong>
+                    <span>Descarga directa en KML de la capa Río A.</span>
+                    <a class="link-chip" href="https://geoserver.idesinde.com:8443/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=tupiza:rio_a&outputFormat=application/vnd.google-earth.kml%2Bxml" target="_blank" rel="noopener noreferrer">Descargar</a>
+                  </div>
+                  <div class="download-card">
+                    <strong>Río L</strong>
+                    <span>Descarga directa en KML de la capa Río L.</span>
+                    <a class="link-chip" href="https://geoserver.idesinde.com:8443/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=tupiza:rio_l&outputFormat=application/vnd.google-earth.kml%2Bxml" target="_blank" rel="noopener noreferrer">Descargar</a>
+                  </div>
+                </div>
+
+                <div class="helper-note">ℹ️ <strong>Nota:</strong> Los mapas se muestran con estilos por defecto de GeoServer. Si deseas estilos personalizados, puedes crearlos en GeoServer → Data → Styles.</div>
+              </div>
+            </article>
+
+            <!-- PANEL DERECHO: CONTACTO -->
+            <article id="contacto" class="panel contact-panel">
+              <div class="panel-header">
+                <h4>Información de contacto</h4>
+                <p>Conecta con Sandra Paulina para consultoría geoespacial en el MAG.</p>
+              </div>
+
+              <div class="contact-wrap">
+                <div class="contact-info-box">
+                  <p>👤 <strong>Profesional</strong></p>
+                  <p style="margin: 0; color: var(--text);">Sandra Paulina Tupiza Sanguña</p>
+                </div>
+
+                <div class="contact-info-box">
+                  <p>🏢 <strong>Institución</strong></p>
+                  <p style="margin: 0; color: var(--text);">Ministerio de Agricultura y Ganadería</p>
+                </div>
+
+                <div class="contact-info-box">
+                  <p>📧 <strong>Correo electrónico</strong></p>
+                  <a href="mailto:sandrapaunp@hotmail.com">sandrapaunp@hotmail.com</a>
+                </div>
+
+                <div class="contact-info-box">
+                  <p>📱 <strong>Teléfono</strong></p>
+                  <a href="tel:+593995283701">0995283701</a>
+                </div>
+
+                <div class="contact-info-box">
+                  <p>🎓 <strong>Especialidad</strong></p>
+                  <p style="margin: 0; color: var(--text); line-height: 1.6;">Especialista en análisis geoespacial y sistemas de información geográfica (SIG) con experiencia en gestión de información agropecuaria.</p>
+                </div>
+
+                <div class="contact-info-box" style="background: linear-gradient(135deg, rgba(26, 118, 89, 0.15), rgba(45, 185, 118, 0.08)); border: 1px solid rgba(26, 118, 89, 0.3);">
+                  <p>💼 <strong>Disponibilidad</strong></p>
+                  <p style="margin: 0; color: var(--text); line-height: 1.6;">
+                    Disponible para consultoría geoespacial y análisis territorial especializado.
+                  </p>
+                </div>
+
+                <div class="info-note">
+                  💡 <strong>Nota:</strong> Contacta directamente para servicios de consultoría en análisis geoespacial y sistemas de información geográfica.
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- VISOR 2: MAG (ALTERNATIVA) -->
+        <div id="visor-mag" style="display: none;">
+          <div class="panel" style="overflow: hidden; border-radius: var(--radius); padding: 20px;">
+            <div style="padding: 20px; background: rgba(26, 118, 89, 0.1); border-radius: 14px; border: 1px solid rgba(26, 118, 89, 0.2); margin-bottom: 20px;">
+              <h4 style="margin: 0 0 12px; color: var(--text);">🏢 Geoportal Oficial del MAG - OPCIÓN 1</h4>
+              <p style="margin: 0 0 12px; color: var(--muted); font-size: 0.9rem;">
+                El geoportal oficial del MAG con capas temáticas nacionales. Si no se carga en el navegador, haz clic en el botón de abajo.
+              </p>
+              <a href="https://geoportal.agricultura.gob.ec/" target="_blank" rel="noopener noreferrer" class="mag-button-link">
+                🌐 Abrir Geoportal MAG en nueva ventana
+              </a>
+            </div>
+
+            <div style="padding: 20px; background: rgba(26, 118, 89, 0.1); border-radius: 14px; border: 1px solid rgba(26, 118, 89, 0.2);">
+              <h4 style="margin: 0 0 12px; color: var(--text);">🗺️ Visor Alternativo del IGM (OPCIÓN 2)</h4>
+              <p style="margin: 0 0 12px; color: var(--muted); font-size: 0.9rem;">
+                Accede a información geoespacial del Instituto Geográfico Militar (IGM) con datos complementarios.
+              </p>
+              <a href="https://www.geoportaligm.gob.ec/portal/" target="_blank" rel="noopener noreferrer" class="mag-button-link">
+                🗺️ Abrir Visor IGM en nueva ventana
+              </a>
+            </div>
+
+            <div class="info-note" style="margin-top: 20px;">
+              💡 <strong>Información:</strong> Los visores del MAG e IGM requieren ser abiertos en una nueva ventana debido a restricciones de seguridad CORS (Cross-Origin Resource Sharing). Esto es completamente normal y seguro. Los enlaces anteriores te llevarán directamente a los portales oficiales.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-box">
+        <div>
+          <strong style="display:block; color: var(--text); margin-bottom: 6px;">Geoportal Sandra Tupiza</strong>
+          <span>Ministerio de Agricultura y Ganadería • Análisis geoespacial especializado</span>
+        </div>
+        <a class="link-chip" href="#top" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;">↑ Volver arriba</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT COMPLETO -->
+  <script>
+    // Funciones para controlar la radio
+    function playRadio() {
+      const radio = document.getElementById('radioPlayerMAG');
+      const status = document.getElementById('radioStatus');
+      
+      radio.play().then(() => {
+        status.textContent = '🟢 Reproduciendo...';
+        status.style.color = '#2db976';
+      }).catch((error) => {
+        console.error('Error al reproducir:', error);
+        status.textContent = '🔴 Error al conectar. Prueba el enlace directo.';
+        status.style.color = '#ef4444';
+      });
+    }
+
+    function pauseRadio() {
+      const radio = document.getElementById('radioPlayerMAG');
+      const status = document.getElementById('radioStatus');
+      
+      radio.pause();
+      status.textContent = '⏸️ Pausado';
+      status.style.color = '#f59e0b';
+    }
+
+    // Funciones para QGIS Cloud
+    function onQgisCloudLoad() {
+      const status = document.getElementById('qgisCloudStatus');
+      status.textContent = '✅ QGIS Cloud cargado';
+      status.style.color = '#2db976';
+      console.log('✅ QGIS Cloud cargado exitosamente');
+    }
+
+    function onQgisCloudError() {
+      const status = document.getElementById('qgisCloudStatus');
+      status.textContent = '❌ Error de carga';
+      status.style.color = '#ef4444';
+      console.error('❌ Error al cargar QGIS Cloud');
+    }
+
+    // Función para cambiar entre visores
+    function showVisor(visor) {
+      const visorSandra = document.getElementById('visor-sandra');
+      const visorMag = document.getElementById('visor-mag');
+      const buttons = document.querySelectorAll('button[onclick^="showVisor"]');
+
+      if (visor === 'sandra') {
+        visorSandra.style.display = 'block';
+        visorMag.style.display = 'none';
+        buttons[0].style.background = 'linear-gradient(135deg, #2db976, #1a7659)';
+        buttons[0].style.color = 'white';
+        buttons[0].style.borderColor = 'transparent';
+        buttons[1].style.background = 'rgba(255,255,255,0.1)';
+        buttons[1].style.color = 'var(--text)';
+        buttons[1].style.borderColor = 'rgba(26,118,89,0.3)';
+      } else if (visor === 'mag') {
+        visorSandra.style.display = 'none';
+        visorMag.style.display = 'block';
+        buttons[0].style.background = 'rgba(255,255,255,0.1)';
+        buttons[0].style.color = 'var(--text)';
+        buttons[0].style.borderColor = 'rgba(26,118,89,0.3)';
+        buttons[1].style.background = 'linear-gradient(135deg, #2db976, #1a7659)';
+        buttons[1].style.color = 'white';
+        buttons[1].style.borderColor = 'transparent';
+      }
+    }
+
+    // Función para cambiar capas WMS
+    function setLayer(button, label, imageUrl, downloadUrl) {
+      const image = document.getElementById('mapa');
+      const layerName = document.getElementById('layerName');
+      const currentDownloadLink = document.getElementById('currentDownloadLink');
+      const buttons = document.querySelectorAll('.map-toolbar .chip-btn');
+
+      image.src = imageUrl;
+      image.alt = `Mapa de la capa ${label}`;
+      layerName.textContent = `Capa activa: ${label}`;
+
+      buttons.forEach(btn => btn.classList.remove('active'));
+      button.classList.add('active');
+
+      if (downloadUrl && downloadUrl !== '#') {
+        currentDownloadLink.href = downloadUrl;
+        currentDownloadLink.style.pointerEvents = 'auto';
+        currentDownloadLink.style.opacity = '1';
+      } else {
+        currentDownloadLink.removeAttribute('href');
+        currentDownloadLink.style.pointerEvents = 'none';
+        currentDownloadLink.style.opacity = '0.6';
+      }
+    }
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', function() {
+      const radio = document.getElementById('radioPlayerMAG');
+      const status = document.getElementById('radioStatus');
+      
+      radio.addEventListener('loadstart', function() {
+        status.textContent = '🔄 Conectando...';
+        status.style.color = '#f59e0b';
+      });
+      
+      radio.addEventListener('canplay', function() {
+        status.textContent = '✅ Listo para reproducir';
+        status.style.color = '#2db976';
+      });
+      
+      radio.addEventListener('error', function() {
+        status.textContent = '❌ Error de conexión. Usa enlace directo.';
+        status.style.color = '#ef4444';
+      });
+
+      console.log('✅ Geoportal Sandra Tupiza completamente cargado');
+      console.log('🎙️ Radio MAG: CON URL CORREGIDA');
+      console.log('☁️ QGIS Cloud: INTEGRADO - https://qgiscloud.com/Sandra_tupiza/PracticaCloud');
+      console.log('🗺️ Visor Dual: SANDRA TUPIZA + MAG');
+      console.log('💼 Contacto: LIMPIO Y PROFESIONAL');
+    });
+  </script>
+</body>
+</html>
